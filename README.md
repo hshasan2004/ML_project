@@ -34,8 +34,8 @@ Notebook 4 takes about 7 minutes (tuning). It saves `models/churn_model.joblib`,
 ## Before submitting — checklist
 
 1. **Report:** cover page is complete (team, teacher Md. Shahriar Shakil, DIU, December 2026). If you edit the Word file, export again with *File → Save As → PDF*.
-2. **Report section 15 (AI Usage Declaration):** the team must fill in the purposes and the estimated assistance percentage **truthfully**.
-3. **Slides:** names and IDs are filled in (title slide, contributions slide, and the footer of every slide). Fill in the AI usage lines on slide 17 to match the report.
+2. **Report section 15 (AI Usage Declaration):** filled in (same text as slide 17). Every member should read it and agree before submission.
+3. **Slides:** names, IDs and the AI usage declaration are filled in (title slide, slide 17, and the footer of every slide).
 4. Each member opens their own notebook, runs it, and reads it fully.
 5. Rehearse the live demo (slide 14) at least once on the presenting laptop.
 
