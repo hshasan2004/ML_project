@@ -1,0 +1,50 @@
+{
+  "model_name": "XGBoost",
+  "threshold": 0.421,
+  "best_params": {
+    "colsample_bytree": 0.5610439773503366,
+    "learning_rate": 0.03359658305322321,
+    "max_depth": 2,
+    "min_child_weight": 1,
+    "n_estimators": 476,
+    "reg_lambda": 1.9741504223018518,
+    "subsample": 0.6002081507981263
+  },
+  "test_metrics_at_threshold": {
+    "Accuracy": 0.7622,
+    "Precision": 0.537,
+    "Recall": 0.7567,
+    "F1": 0.6282,
+    "ROC-AUC": 0.8452
+  },
+  "num_cols": [
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "NumAddOnServices",
+    "AvgMonthlySpend",
+    "SeniorCitizen",
+    "HasFamily",
+    "IsAutoPay"
+  ],
+  "cat_cols": [
+    "gender",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod",
+    "TenureGroup"
+  ],
+  "train_rows": 5634,
+  "test_rows": 1409
+}
