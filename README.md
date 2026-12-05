@@ -3,8 +3,8 @@ CSE431 Machine Learning · Fall 2026 · Group 10 · Industry: Telecommunications
 
 | Member | Name | Student ID | File |
 |---|---|---|---|
-| 1 | Mohammad Hasan | 232-15-386 | member1_problem_dataset.ipynb |
-| 2 | Anika Bushra Islam | 232-15-447 | member2_eda_preprocessing.ipynb |
+| 1 | Anika Bushra Islam | 232-15-447 | member1_problem_dataset.ipynb |
+| 2 | Mohammad Hasan | 232-15-386 | member2_eda_preprocessing.ipynb |
 | 3 | Md Akhlashur Rahman | 232-15-347 | member3_model_development.ipynb |
 | 4 | Iqra Akter | 232-15-534 | member4_tuning_evaluation.ipynb |
 | 5 | Md. Shams Tibriz Khan Turza | 232-15-423 | member5_app.py |
