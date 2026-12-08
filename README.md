@@ -91,6 +91,7 @@ Notebook 4 takes about 7 minutes (tuning). It saves `models/churn_model.joblib`,
 - *Why not choose the model using the test set?* That leaks test information and gives an over-optimistic score.
 - *Why threshold 0.421?* It maximises F1 on out-of-fold training predictions; it catches more churners, which matters more for the business than a little accuracy.
 - *What is SHAP?* Game-theory method that splits a prediction into contributions of each feature; positive = pushes towards churn.
+- *How do you know tuned XGBoost does not over-fit?* Train ROC-AUC 0.859 vs test 0.845, a gap of only 0.014 (before tuning: 0.982 vs 0.820, gap 0.162). CV AUC 0.848 also matches the test score. See notebook section 5b.
 - *Is the model fair?* Gender has almost no influence; senior citizens have higher risk (a limitation to audit).
 
 ### Member 5 — Application, demo & business value (slides 13–16, report §12, 13)
