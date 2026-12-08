@@ -3,3 +3,6 @@ __pycache__/
 ~$*
 *.tmp
 .streamlit/secrets.toml
+
+# Team-only study guide (kept local, not uploaded)
+team_guide.md

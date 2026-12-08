@@ -1,109 +1,227 @@
 # ChurnGuard: Telecom Customer Churn Prediction & Retention Advisor
-CSE431 Machine Learning · Fall 2026 · Group 10 · Industry: Telecommunications
 
-**Live app:** https://hschurnguard.streamlit.app/
+Predicts which telecom customers are likely to leave, explains why, and recommends a retention action.
 
-| Member | Name | Student ID | File |
-|---|---|---|---|
-| 1 | Anika Bushra Islam | 232-15-447 | member1_problem_dataset.ipynb |
-| 2 | Mohammad Hasan | 232-15-386 | member2_eda_preprocessing.ipynb |
-| 3 | Md Akhlashur Rahman | 232-15-347 | member3_model_development.ipynb |
-| 4 | Iqra Akter | 232-15-534 | member4_tuning_evaluation.ipynb |
-| 5 | Md. Shams Tibriz Khan Turza | 232-15-423 | member5_app.py |
+[![Live app](https://img.shields.io/badge/Live%20app-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://hschurnguard.streamlit.app/)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-3.4-2E8B57)
+![SHAP](https://img.shields.io/badge/Explainability-SHAP-8A2BE2)
 
-## Files
+**Live demo:** https://hschurnguard.streamlit.app/
 
-| File | Owner | What it is |
-|---|---|---|
-| `member1_problem_dataset.ipynb` | Member 1 | Industry problem, stakeholders, dataset, data dictionary |
-| `member2_eda_preprocessing.ipynb` | Member 2 | EDA (charts), cleaning, feature engineering, pipeline, SMOTE, leakage |
-| `member3_model_development.ipynb` | Member 3 | 8 models, 5-fold CV, test results, over-fitting check |
-| `member4_tuning_evaluation.ipynb` | Member 4 | Tuning, final model, threshold, evaluation, SHAP, business impact, saves model |
-| `member5_app.py` | Member 5 | Streamlit web application |
-| `Report_Group10_ChurnGuard.docx` / `.pdf` | All | Report (**the PDF is the only thing you submit**) |
-| `Presentation_Group10_ChurnGuard.pptx` | All | 19 slides with speaker notes (not submitted) |
-| `data/`, `models/`, `figures/`, `screenshots/`, `requirements.txt` | Shared | Dataset, saved model, charts, app screenshots, package list |
-
-## How to run
-
-```bash
-pip install -r requirements.txt
-# run notebooks in order 1 -> 4 (Jupyter, VS Code or Google Colab; each runs on its own)
-streamlit run member5_app.py        # opens http://localhost:8501
-```
-Notebook 4 takes about 7 minutes (tuning). It saves `models/churn_model.joblib`, which the app needs (already included).
-
-## Before submitting — checklist
-
-1. **Report:** cover page is complete (team, teacher Md. Shahriar Shakil, DIU, December 2026). If you edit the Word file, export again with *File → Save As → PDF*.
-2. **Report section 15 (AI Usage Declaration):** filled in (same text as slide 18). Every member should read it and agree before submission.
-3. **Slides:** names, IDs and the AI usage declaration are filled in (title slide, slide 18, and the footer of every slide).
-4. Each member opens their own notebook, runs it, and reads it fully.
-5. Rehearse the live demo (slide 15) at least once on the presenting laptop.
-
-## Key numbers (must be the same in report and presentation)
-
-| Item | Value |
-|---|---|
-| Dataset | 7,043 customers × 21 columns, 26.5% churn |
-| Split | 5,634 train / 1,409 test (stratified, random_state 42) |
-| Features after encoding | 53 |
-| Best baseline | Logistic Regression, CV ROC-AUC 0.844 |
-| Final model | Tuned XGBoost, threshold 0.421 |
-| Final test metrics | ROC-AUC 0.845 · Recall 0.757 · Precision 0.537 · F1 0.628 · Accuracy 0.762 |
-| Top churn drivers | Contract type, tenure, fiber optic, no online security / tech support, electronic check |
-| Business impact | $49,035 net vs $27,524 contacting everyone (1.8×) |
+![ChurnGuard app: prediction for a high-risk customer](screenshots/app2_high_risk_result.png)
 
 ---
 
-# Member guide — what each person presents and how to answer questions
+## Contents
+- [The problem](#the-problem)
+- [Results at a glance](#results-at-a-glance)
+- [Dataset](#dataset)
+- [How it works](#how-it-works)
+- [Model comparison](#model-comparison)
+- [Explainability](#explainability)
+- [Business impact](#business-impact)
+- [The web application](#the-web-application)
+- [Run it yourself](#run-it-yourself)
+- [Project structure](#project-structure)
+- [Limitations and future work](#limitations-and-future-work)
+- [References](#references)
 
-### Member 1 — Industry problem & dataset (slides 1–4, report §2, 3, 5)
-**Say:** churn = customers leaving; the market is saturated, so keeping customers is cheaper than winning new ones. In our data, churners are 26.5% of customers but 30.5% of monthly revenue ($139K/month). Users: retention team, marketing, product team, management. Dataset: IBM Telco, 7,043 × 21; 11 blank TotalCharges all have tenure 0.
+## The problem
 
-**Likely questions**
-- *Why is this an industry problem?* Every telecom operator loses revenue to churn; targeted retention is cheaper than acquisition (Reichheld & Sasser 1990).
-- *Why this dataset?* Real CRM-like structure, mixed numeric/categorical data, realistic imbalance, documented public source.
-- *Why not use accuracy?* With 73.5% "No", a model that always says "No" gets 73.5% accuracy but catches zero churners.
+In a saturated telecom market, operators grow mainly by keeping customers rather than winning new ones, and retaining a customer costs far less than acquiring one. In the data used here, customers who left account for **30.5% of monthly revenue** (about $139K per month).
 
-### Member 2 — EDA & preprocessing (slides 5–7, report §6, 7)
-**Say:** month-to-month 43% churn vs 3% for two-year; fiber 42%; electronic check 45%; no tech support 42%. Tenure correlation −0.35. No outliers by IQR. Created 5 features. Split before fitting, ColumnTransformer (scale + one-hot), SMOTE only on training data.
+ChurnGuard turns customer account, service and billing data into:
+1. a **churn probability** and risk level for each customer,
+2. the **main reasons** behind that risk (SHAP), and
+3. a **recommended retention action** for the retention team.
 
-**Likely questions**
-- *What is data leakage and how did you prevent it?* Information from test data reaching training. We split first, fit scaler/encoder on train only, put SMOTE inside the pipeline so it never touches validation/test data.
-- *Why one-hot encoding, not label encoding?* Label encoding creates a false order (e.g., DSL < Fiber < No).
-- *Why StandardScaler?* KNN, SVM, logistic regression and MLP are sensitive to feature scale.
-- *What does SMOTE do?* Creates synthetic churn examples by interpolating between nearby churners, to balance classes during training.
-- *Why fill TotalCharges with 0?* All 11 blanks have tenure 0: brand-new customers, not billed yet.
+## Results at a glance
 
-### Member 3 — Model development (slides 8–9, report §8, 10.1–10.2)
-**Say:** 8 models, 7 families: LR (linear), Naive Bayes (probabilistic), KNN (instance), SVM (kernel), Decision Tree, Random Forest (bagging), XGBoost (boosting), MLP (neural network). Same pipeline, 5-fold stratified CV. LR best baseline (0.844). Trees/MLP over-fit (train AUC ≈ 1.0, test 0.68–0.82).
+| Metric (test set, 1,409 unseen customers) | Value |
+|---|---|
+| Final model | Tuned XGBoost, decision threshold 0.421 |
+| ROC-AUC | **0.845** |
+| Recall (churners caught) | **0.757**, i.e. 3 of every 4 customers who leave |
+| Precision | 0.537 |
+| F1-score | 0.628 |
+| Accuracy | 0.762 |
+| Train–test ROC-AUC gap | 0.014 (no over-fitting) |
+| Net benefit vs. contacting every customer | **$49,035 vs $27,524 (1.8×)** |
 
-**Likely questions**
-- *Bagging vs boosting?* Bagging trains trees in parallel on bootstrap samples and averages (reduces variance); boosting trains trees one after another, each fixing previous errors (reduces bias).
-- *Why stratified CV?* Keeps the 26.5% churn rate in every fold, so scores are reliable.
-- *Why did LR beat complex models at first?* After one-hot encoding, most churn signals are nearly additive; complex models with default settings over-fit.
-- *What is ROC-AUC?* Probability that a random churner gets a higher risk score than a random non-churner (0.5 = random, 1 = perfect).
+## Dataset
 
-### Member 4 — Tuning, evaluation & explainability (slides 10–13, report §9, 10.3–10.4, 11)
-**Say:** RandomizedSearchCV, 30 configs × 5 folds, 4 models. MLP +0.057 AUC, XGBoost +0.025, RF +0.024. Search chose simpler models (XGBoost depth 2). Final: XGBoost, selected by CV AUC (not test). Threshold 0.421 from out-of-fold predictions → recall 0.757. SHAP: contract, tenure, fiber, no security/support, e-check.
+| | |
+|---|---|
+| Name | IBM Telco Customer Churn |
+| Source | [IBM/telco-customer-churn-on-icp4d](https://github.com/IBM/telco-customer-churn-on-icp4d) (also on [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)) |
+| Size | 7,043 customers × 21 columns |
+| Target | `Churn` (Yes = left, No = stayed): 26.5% Yes, 73.5% No |
+| Features | Demographics (gender, senior citizen, partner, dependents), account (tenure, contract, billing, payment method), services (phone, internet, security, backup, tech support, streaming), charges (monthly, total) |
 
-**Likely questions**
-- *Why XGBoost if the other models are so close?* It is best on the selection rule (CV AUC 0.848) and also on test AUC, precision and accuracy, with a small gap; it gives exact, fast SHAP explanations. The margin is small, and we say so; Logistic Regression is the backup.
-- *Why random search, not grid search?* Covers large spaces with fewer fits; usually finds equally good settings (Bergstra & Bengio 2012).
-- *Why not choose the model using the test set?* That leaks test information and gives an over-optimistic score.
-- *Why threshold 0.421?* It maximises F1 on out-of-fold training predictions; it catches more churners, which matters more for the business than a little accuracy.
-- *What is SHAP?* Game-theory method that splits a prediction into contributions of each feature; positive = pushes towards churn.
-- *How do you know tuned XGBoost does not over-fit?* Train ROC-AUC 0.859 vs test 0.845, a gap of only 0.014 (before tuning: 0.982 vs 0.820, gap 0.162). CV AUC 0.848 also matches the test score. See notebook section 5b.
-- *Is the model fair?* Gender has almost no influence; senior citizens have higher risk (a limitation to audit).
+The classes are imbalanced, so a model that always predicts "No" would already reach 73.5% accuracy. The project therefore focuses on **recall, precision, F1 and ROC-AUC**.
 
-### Member 5 — Application, demo & business value (slides 14–17, report §12, 13)
-**Say:** Streamlit app loads the saved pipeline, so preprocessing is identical to training. Three tabs: single customer, batch CSV, model insights. Demo: high-risk example → 86.6%, very high, 4 actions; loyal example → 1.0%; batch → 7 of 25 flagged. Business: $49K vs $27.5K (1.8×).
+## How it works
 
-**Demo steps:** `streamlit run member5_app.py` → *Quick-fill: High-risk example* → **Predict** → explain probability, SHAP bars, actions → *Quick-fill: Loyal example* → **Predict** → *Batch scoring* tab → **Use sample file** → download call list.
+![System architecture](figures/architecture.png)
 
-**Likely questions**
-- *How does the app make the same preprocessing as training?* The whole pipeline (imputer, scaler, encoder, model) is saved in one joblib file.
-- *Where do the recommendations come from?* Rules triggered only by the features that SHAP says increase that customer's risk (e.g., month-to-month contract → contract discount).
-- *How would a company deploy it?* Connect to the CRM export, run batch scoring weekly, add login, monitor drift and retrain.
-- *Are the business numbers real?* They are a simulation with stated assumptions ($50 offer, 30% success, 12 months value); the company can plug in its own values.
+**1. Data cleaning**
+- 11 blank `TotalCharges` values belong to brand-new customers (tenure 0), so they are set to 0.
+- `customerID` is dropped and the target is encoded as 1/0.
+
+**2. Exploratory data analysis**
+- Churn is 43% on month-to-month contracts vs 3% on two-year contracts.
+- It is 42% for fiber-optic customers and 45% for electronic-check payers.
+- Tenure is negatively correlated with churn (−0.35).
+
+**3. Feature engineering: five new features**
+- `NumAddOnServices`: number of add-on services the customer has
+- `AvgMonthlySpend`: total charges ÷ tenure
+- `TenureGroup`: tenure band (0–12, 13–24, 25–48, 49–72 months)
+- `HasFamily`: has a partner or dependents
+- `IsAutoPay`: pays automatically
+
+**4. Leakage-safe pipeline**
+- Stratified 80/20 train/test split *before* any fitting.
+- Median imputation + `StandardScaler` for numeric columns; most-frequent imputation + one-hot encoding for categorical columns (53 features).
+- **SMOTE** to balance the classes.
+- Everything sits inside one `imblearn` pipeline, so scaling, encoding and oversampling are learned from training folds only.
+
+**5. Modelling**
+- 8 models from 7 algorithm families, evaluated with 5-fold stratified cross-validation.
+
+**6. Tuning**
+- `RandomizedSearchCV` (30 configurations × 5 folds) on four models.
+
+**7. Selection**
+- The final model is chosen by **cross-validated ROC-AUC**, not by the test set.
+- The decision threshold (0.421) maximises F1 on out-of-fold training predictions.
+
+## Model comparison
+
+**Baseline (default settings), 5-fold CV ROC-AUC**
+
+| Model | Family | CV ROC-AUC |
+|---|---|---|
+| Logistic Regression | Linear | 0.844 |
+| SVM (RBF) | Kernel | 0.826 |
+| Naive Bayes | Probabilistic | 0.825 |
+| XGBoost | Ensemble (boosting) | 0.822 |
+| Random Forest | Ensemble (bagging) | 0.820 |
+| MLP | Neural network | 0.790 |
+| KNN | Instance-based | 0.762 |
+| Decision Tree | Tree | 0.670 |
+
+With default settings, the tree-based models and the MLP over-fit (train ROC-AUC 0.93–1.00).
+
+**After tuning (test metrics at threshold 0.5)**
+
+| Tuned model | CV AUC | Test AUC | Precision | Recall | F1 | Train–test gap |
+|---|---|---|---|---|---|---|
+| **XGBoost (selected)** | **0.848** | **0.845** | **0.573** | 0.679 | 0.622 | 0.014 |
+| Random Forest | 0.846 | 0.843 | 0.537 | 0.743 | 0.623 | 0.029 |
+| MLP | 0.845 | 0.842 | 0.512 | 0.773 | 0.616 | 0.012 |
+| Logistic Regression | 0.845 | 0.840 | 0.511 | 0.775 | 0.616 | 0.009 |
+
+**Effect of tuning**
+- Tuning removed the over-fitting: XGBoost's train–test gap fell from 0.162 to 0.014, and its test ROC-AUC rose from 0.820 to 0.845.
+- XGBoost was selected for the best CV and test ROC-AUC and for exact, fast SHAP explanations.
+- The margin over the other tuned models is small, and lowering the threshold to 0.421 raises its recall to 0.757.
+
+## Explainability
+
+<img src="figures/m4_shap_bar.png" alt="Mean SHAP importance" width="420" align="right">
+
+SHAP (TreeExplainer) and permutation importance identify the same main churn drivers:
+- month-to-month **contract**
+- short **tenure**
+- **fiber-optic** internet
+- no **online security** / **tech support**
+- payment by **electronic check**
+
+In the app, SHAP is computed for every individual prediction. Only the factors that push *that* customer towards churn trigger retention recommendations.
+
+<br clear="right">
+
+## Business impact
+
+Simulation on the test set, assuming a $50 offer per contacted customer, a 30% success rate and 12 months of retained revenue:
+
+| Strategy | Net benefit |
+|---|---|
+| **ChurnGuard (contact flagged customers)** | **$49,035** |
+| Contact every customer | $27,524 |
+| Contact customers at random | $7,297 |
+
+ChurnGuard contacts only 37% of customers but reaches 76% of those who would leave. The assumptions are parameters that a company can replace with its own costs.
+
+## The web application
+
+Built with **Streamlit**. The saved pipeline is loaded directly, so preprocessing in the app is identical to training.
+
+| Tab | What it does |
+|---|---|
+| **Single customer** | Enter a customer's details → churn probability, risk level, revenue at risk, SHAP explanation and recommended actions. Includes high-risk and loyal example profiles. |
+| **Batch scoring** | Upload a CSV of customers → ranked call list with risk levels, downloadable as CSV. A sample file is included. |
+| **Model insights** | Model performance, evaluation charts and global feature importance. |
+
+| Batch scoring | Model insights |
+|---|---|
+| ![Batch scoring](screenshots/app4_batch_scoring.png) | ![Model insights](screenshots/app5_model_insights.png) |
+
+## Run it yourself
+
+Requires **Python 3.12**.
+
+```bash
+git clone https://github.com/hshasan2004/ML_project.git
+cd ML_project
+pip install -r requirements.txt
+
+# start the web app (opens http://localhost:8501)
+streamlit run member5_app.py
+```
+
+The trained model is already included in `models/`, so the app runs without retraining. To reproduce the full analysis, run the notebooks in order 1 → 4 (Jupyter, VS Code or Google Colab). Each notebook is self-contained, and notebook 4 (tuning) takes about 7 minutes. Package versions are pinned in `requirements.txt` so the saved model loads correctly.
+
+## Project structure
+
+```
+├── member1_problem_dataset.ipynb      # problem definition, dataset, data dictionary, quality checks
+├── member2_eda_preprocessing.ipynb    # EDA, cleaning, feature engineering, pipeline, SMOTE, leakage checks
+├── member3_model_development.ipynb    # 8 baseline models, cross-validation, over-fitting analysis
+├── member4_tuning_evaluation.ipynb    # tuning, model selection, threshold, evaluation, SHAP, business impact
+├── member5_app.py                     # Streamlit web application
+├── data/                              # dataset and sample customers for batch scoring
+├── models/                            # trained pipeline, SHAP background, metadata, result tables
+├── figures/                           # charts produced by the notebooks
+├── screenshots/                       # application screenshots
+├── Report_Group10_ChurnGuard.pdf      # full project report
+├── Presentation_Group10_ChurnGuard.pptx
+└── requirements.txt
+```
+
+## Limitations and future work
+- **Data:** the dataset is a public sample from a fictional company with a single snapshot and no time dimension. Usage trends, complaints and network quality would likely improve performance beyond about 0.85 ROC-AUC.
+- **Precision is moderate (0.54):** about half of the contacted customers would not have left. This is acceptable for low-cost offers.
+- **Business figures** rely on assumed costs and success rates, and the recommendations are rule-based and untested in a real campaign.
+- **Next steps:**
+  - profit-based threshold optimisation;
+  - uplift modelling and A/B tests for offers;
+  - authentication and a database connection;
+  - scheduled batch scoring with drift monitoring;
+  - a fairness audit across age groups.
+
+## Academic context
+
+Developed as a course project for **CSE431 Machine Learning** (Fall 2026), Department of Computer Science & Engineering, Daffodil International University. All reported results come from running the code in this repository. Claude AI (Anthropic) was used as an assistance tool, as stated in the AI usage declaration in the project report.
+
+## References
+1. F. F. Reichheld and W. E. Sasser, "Zero defections: Quality comes to services," *Harvard Business Review*, 1990.
+2. W. Verbeke et al., "New insights into churn prediction in the telecommunication sector: A profit driven data mining approach," *European Journal of Operational Research*, 2012.
+3. N. V. Chawla et al., "SMOTE: Synthetic minority over-sampling technique," *Journal of Artificial Intelligence Research*, 2002.
+4. T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," *KDD*, 2016.
+5. S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," *NeurIPS*, 2017.
+6. J. Bergstra and Y. Bengio, "Random search for hyper-parameter optimization," *JMLR*, 2012.
+7. IBM, Telco Customer Churn sample dataset, https://github.com/IBM/telco-customer-churn-on-icp4d
