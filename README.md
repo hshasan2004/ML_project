@@ -1,6 +1,8 @@
 # ChurnGuard: Telecom Customer Churn Prediction & Retention Advisor
 CSE431 Machine Learning · Fall 2026 · Group 10 · Industry: Telecommunications
 
+**Live app:** https://hschurnguard.streamlit.app/
+
 | Member | Name | Student ID | File |
 |---|---|---|---|
 | 1 | Anika Bushra Islam | 232-15-447 | member1_problem_dataset.ipynb |
