@@ -19,7 +19,7 @@ CSE431 Machine Learning · Fall 2026 · Group 10 · Industry: Telecommunications
 | `member4_tuning_evaluation.ipynb` | Member 4 | Tuning, final model, threshold, evaluation, SHAP, business impact, saves model |
 | `member5_app.py` | Member 5 | Streamlit web application |
 | `Report_Group10_ChurnGuard.docx` / `.pdf` | All | Report (**the PDF is the only thing you submit**) |
-| `Presentation_Group10_ChurnGuard.pptx` | All | 18 slides with speaker notes (not submitted) |
+| `Presentation_Group10_ChurnGuard.pptx` | All | 19 slides with speaker notes (not submitted) |
 | `data/`, `models/`, `figures/`, `screenshots/`, `requirements.txt` | Shared | Dataset, saved model, charts, app screenshots, package list |
 
 ## How to run
@@ -34,10 +34,10 @@ Notebook 4 takes about 7 minutes (tuning). It saves `models/churn_model.joblib`,
 ## Before submitting — checklist
 
 1. **Report:** cover page is complete (team, teacher Md. Shahriar Shakil, DIU, December 2026). If you edit the Word file, export again with *File → Save As → PDF*.
-2. **Report section 15 (AI Usage Declaration):** filled in (same text as slide 17). Every member should read it and agree before submission.
-3. **Slides:** names, IDs and the AI usage declaration are filled in (title slide, slide 17, and the footer of every slide).
+2. **Report section 15 (AI Usage Declaration):** filled in (same text as slide 18). Every member should read it and agree before submission.
+3. **Slides:** names, IDs and the AI usage declaration are filled in (title slide, slide 18, and the footer of every slide).
 4. Each member opens their own notebook, runs it, and reads it fully.
-5. Rehearse the live demo (slide 14) at least once on the presenting laptop.
+5. Rehearse the live demo (slide 15) at least once on the presenting laptop.
 
 ## Key numbers (must be the same in report and presentation)
 
@@ -83,10 +83,11 @@ Notebook 4 takes about 7 minutes (tuning). It saves `models/churn_model.joblib`,
 - *Why did LR beat complex models at first?* After one-hot encoding, most churn signals are nearly additive; complex models with default settings over-fit.
 - *What is ROC-AUC?* Probability that a random churner gets a higher risk score than a random non-churner (0.5 = random, 1 = perfect).
 
-### Member 4 — Tuning, evaluation & explainability (slides 10–12, report §9, 10.3–10.4, 11)
+### Member 4 — Tuning, evaluation & explainability (slides 10–13, report §9, 10.3–10.4, 11)
 **Say:** RandomizedSearchCV, 30 configs × 5 folds, 4 models. MLP +0.057 AUC, XGBoost +0.025, RF +0.024. Search chose simpler models (XGBoost depth 2). Final: XGBoost, selected by CV AUC (not test). Threshold 0.421 from out-of-fold predictions → recall 0.757. SHAP: contract, tenure, fiber, no security/support, e-check.
 
 **Likely questions**
+- *Why XGBoost if the other models are so close?* It is best on the selection rule (CV AUC 0.848) and also on test AUC, precision and accuracy, with a small gap; it gives exact, fast SHAP explanations. The margin is small, and we say so; Logistic Regression is the backup.
 - *Why random search, not grid search?* Covers large spaces with fewer fits; usually finds equally good settings (Bergstra & Bengio 2012).
 - *Why not choose the model using the test set?* That leaks test information and gives an over-optimistic score.
 - *Why threshold 0.421?* It maximises F1 on out-of-fold training predictions; it catches more churners, which matters more for the business than a little accuracy.
@@ -94,7 +95,7 @@ Notebook 4 takes about 7 minutes (tuning). It saves `models/churn_model.joblib`,
 - *How do you know tuned XGBoost does not over-fit?* Train ROC-AUC 0.859 vs test 0.845, a gap of only 0.014 (before tuning: 0.982 vs 0.820, gap 0.162). CV AUC 0.848 also matches the test score. See notebook section 5b.
 - *Is the model fair?* Gender has almost no influence; senior citizens have higher risk (a limitation to audit).
 
-### Member 5 — Application, demo & business value (slides 13–16, report §12, 13)
+### Member 5 — Application, demo & business value (slides 14–17, report §12, 13)
 **Say:** Streamlit app loads the saved pipeline, so preprocessing is identical to training. Three tabs: single customer, batch CSV, model insights. Demo: high-risk example → 86.6%, very high, 4 actions; loyal example → 1.0%; batch → 7 of 25 flagged. Business: $49K vs $27.5K (1.8×).
 
 **Demo steps:** `streamlit run member5_app.py` → *Quick-fill: High-risk example* → **Predict** → explain probability, SHAP bars, actions → *Quick-fill: Loyal example* → **Predict** → *Batch scoring* tab → **Use sample file** → download call list.
