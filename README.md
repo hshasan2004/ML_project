@@ -180,24 +180,24 @@ cd ML_project
 pip install -r requirements.txt
 
 # start the web app (opens http://localhost:8501)
-streamlit run member5_app.py
+streamlit run app.py
 ```
 
-The trained model is already included in `models/`, so the app runs without retraining. To reproduce the full analysis, run the notebooks in order 1 → 4 (Jupyter, VS Code or Google Colab). Each notebook is self-contained, and notebook 4 (tuning) takes about 7 minutes. Package versions are pinned in `requirements.txt` so the saved model loads correctly.
+The trained model is already included in `models/`, so the app runs without retraining. To reproduce the full analysis, run the notebooks in this order: `problem_dataset` → `eda_preprocessing` → `model_development` → `tuning_evaluation` (Jupyter, VS Code or Google Colab). Each notebook is self-contained, and notebook 4 (tuning) takes about 7 minutes. Package versions are pinned in `requirements.txt` so the saved model loads correctly.
 
 ## Project structure
 
 ```
-├── member1_problem_dataset.ipynb      # problem definition, dataset, data dictionary, quality checks
-├── member2_eda_preprocessing.ipynb    # EDA, cleaning, feature engineering, pipeline, SMOTE, leakage checks
-├── member3_model_development.ipynb    # 8 baseline models, cross-validation, over-fitting analysis
-├── member4_tuning_evaluation.ipynb    # tuning, model selection, threshold, evaluation, SHAP, business impact
-├── member5_app.py                     # Streamlit web application
-├── data/                              # dataset and sample customers for batch scoring
-├── models/                            # trained pipeline, SHAP background, metadata, result tables
-├── figures/                           # charts produced by the notebooks
-├── screenshots/                       # application screenshots
-├── Report_Group10_ChurnGuard.pdf      # full project report
+├── problem_dataset.ipynb               # problem definition, dataset, data dictionary, quality checks
+├── eda_preprocessing.ipynb             # EDA, cleaning, feature engineering, pipeline, SMOTE, leakage checks
+├── model_development.ipynb             # 8 baseline models, cross-validation, over-fitting analysis
+├── tuning_evaluation.ipynb             # tuning, model selection, threshold, evaluation, SHAP, business impact
+├── app.py                              # Streamlit web application
+├── data/                               # dataset and sample customers for batch scoring
+├── models/                             # trained pipeline, SHAP background, metadata, result tables
+├── figures/                            # charts produced by the notebooks
+├── screenshots/                        # application screenshots
+├── Report_Group10_ChurnGuard.pdf       # full project report
 ├── Presentation_Group10_ChurnGuard.pptx
 └── requirements.txt
 ```

@@ -10,9 +10,9 @@ Streamlit web application used by a telecom retention team.
   * Tab 2 – Batch scoring: upload a CSV of customers -> ranked call list (downloadable).
   * Tab 3 – Model insights: final model, metrics and explainability charts.
 
-Run:   streamlit run member5_app.py
+Run:   streamlit run app.py
 Needs: models/churn_model.joblib, models/shap_background.joblib, models/model_metadata.json
-       (created by member4_tuning_evaluation.ipynb)
+       (created by tuning_evaluation.ipynb)
 """
 import json
 import re
