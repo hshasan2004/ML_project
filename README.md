@@ -8,7 +8,7 @@ Predicts which telecom customers are likely to leave, explains why, and recommen
 ![XGBoost](https://img.shields.io/badge/XGBoost-3.4-2E8B57)
 ![SHAP](https://img.shields.io/badge/Explainability-SHAP-8A2BE2)
 
-**Live demo:** https://hschurnguard.streamlit.app/
+**Live demo:** https://hschurnguard2.streamlit.app/
 
 ![ChurnGuard app: prediction for a high-risk customer](screenshots/app2_high_risk_result.png)
 
