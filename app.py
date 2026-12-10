@@ -2,7 +2,6 @@
 Application & Integration
 Project : ChurnGuard: Telecom Customer Churn Prediction and Retention Advisor
 Course  : CSE431 Machine Learning · Fall 2026 · Group 10
-Member 5: Md. Shams Tibriz Khan Turza — 232-15-423
 
 Streamlit web application used by a telecom retention team.
   * Tab 1 – Single customer: enter details -> churn probability, risk level,
